@@ -23,7 +23,7 @@ Un entorno virtual aísla las dependencias de tu proyecto, evitando conflictos c
 
 #### a. Crear el entorno virtual (usando venv, incluido en Python):
 ```bash
-# Navega a la carpeta de tu proyecto
+# Navega a la carpeta de tu proyecto, version de python utilizada python 3.11.13
 python -m venv .venv
 ```
 o
@@ -78,17 +78,18 @@ Sigue estos pasos para construir y ejecutar el proyecto en tu máquina local.
 
 ### Prerrequisitos
 - Tener Docker instalado y en ejecución.
-- (Opcional, para desarrollo local) Tener Python 3.8+ instalado.
+- (Opcional, para desarrollo local) Tener Python 3.11 instalado.
 
 ### Paso 0: Preparar el Entorno Local (Recomendado)
 Antes de nada, sigue las indicaciones de la sección "Flujo de Trabajo Profesional" para configurar tu entorno virtual e instalar las dependencias localmente. Esto es útil para ejecutar `train_model.py` y generar el archivo `modelo.pkl`.
+
+### Paso 1: Clonar el Repositorio
+Si estuvieras usando git, clonarías el repositorio. En este caso, solo asegúrate de tener todos los archivos en la misma carpeta, incluyendo el `modelo.pkl` recién generado con el siguiente comando.
+
 ```bash
 # (Una vez activado el entorno virtual)
 python train_model.py
 ```
-
-### Paso 1: Clonar el Repositorio
-Si estuvieras usando git, clonarías el repositorio. En este caso, solo asegúrate de tener todos los archivos en la misma carpeta, incluyendo el `modelo.pkl` recién generado.
 
 ### Paso 2: Construir la Imagen de Docker
 Abre una terminal o línea de comandos en la carpeta raíz del proyecto (donde se encuentra el `Dockerfile`) y ejecuta el siguiente comando. Esto leerá el `Dockerfile` y creará una imagen llamada `ml-wine-api`.
