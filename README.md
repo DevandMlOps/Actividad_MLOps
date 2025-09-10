@@ -1,55 +1,24 @@
 # Contenerización de una API de Machine Learning con Docker
 
-Este repositorio contiene un proyecto completo para entrenar un modelo de clasificación, exponerlo a través de una API REST con Flask y contenerizar toda la aplicación con Docker.
-
 ## Objetivo del Proyecto
-El objetivo es demostrar el flujo de trabajo completo desde el entrenamiento de un modelo de Machine Learning hasta su despliegue como un servicio web escalable y portable utilizando contenedores de Docker.
 
-## Archivos del Repositorio
+Este proyecto demuestra el flujo de trabajo completo para la operacionalización de un modelo de Machine Learning (MLOps), desde el entrenamiento de un modelo de clasificación hasta su despliegue como un servicio web funcional, escalable y portable, utilizando Flask para la creación de la API y Docker para la contenerización.
+
+## Arquitectura del Repositorio
+
+### Archivos del Proyecto
+
 - **train_model.py**: Script de Python para entrenar un modelo `RandomForestClassifier` con el dataset "Wine" de scikit-learn y guardarlo como `modelo.pkl`.
-- **modelo.pkl**: Archivo binario que contiene el modelo ya entrenado. Se genera al ejecutar `train_model.py`.
-- **app.py**: Aplicación Flask que carga `modelo.pkl` y crea una API con dos endpoints:
+- **modelo.pkl**: Archivo binario que contiene el modelo ya entrenado (generado por `train_model.py`).
+- **app.py**: Aplicación Flask que carga `modelo.pkl` y crea una API REST con dos endpoints:
   - `/`: Muestra un mensaje de bienvenida.
   - `/predict`: Acepta peticiones POST con datos en JSON y devuelve una predicción.
-- **requirements.txt**: Archivo que lista todas las dependencias de Python necesarias para el proyecto.
-- **Dockerfile**: Contiene las instrucciones para construir la imagen de Docker que ejecutará la aplicación.
-- **README.md**: Esta guía.
+- **requirements.txt**: Lista de dependencias de Python necesarias para el proyecto.
+- **Dockerfile**: Receta para construir la imagen de Docker que ejecutará la aplicación.
+- **.gitignore**: Archivo que especifica qué ficheros no deben ser subidos al control de versiones.
 
-## Flujo de Trabajo Profesional (Buenas Prácticas)
-Para mantener el proyecto limpio, reproducible y alineado con las prácticas estándar de la industria, se recomienda encarecidamente utilizar un entorno virtual y un archivo `.gitignore`.
+### Archivo .gitignore Recomendado
 
-### 1. Entorno Virtual
-Un entorno virtual aísla las dependencias de tu proyecto, evitando conflictos con otros proyectos en tu misma máquina.
-
-#### a. Crear el entorno virtual (usando venv, incluido en Python):
-```bash
-# Navega a la carpeta de tu proyecto, version de python utilizada python 3.11.13
-python -m venv .venv
-```
-o
-```bash
-# En Linux, version de python utilizada python 3.11.13
-python3.11 -m venv .venv
-```
-#### b. Activar el entorno:
-- En Windows (PowerShell):
-```bash
-.venv\Scripts\Activate.ps1
-```
-
-- En macOS/Linux:
-```bash
-source .venv/bin/activate
-```
-
-#### c. Instalar dependencias:
-Una vez activado el entorno, instala las librerías necesarias. Éstas quedarán únicamente dentro de `.venv`.
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Archivo .gitignore
-Este archivo le indica a Git qué archivos y carpetas debe ignorar para no subirlos al repositorio de GitHub. Crea un archivo llamado `.gitignore` en la raíz del proyecto con el siguiente contenido:
 ```plaintext
 # Entorno Virtual
 .venv/
@@ -68,65 +37,105 @@ __pycache__/
 
 # Modelo de Machine Learning (Opcional)
 # En proyectos grandes, los modelos no se suben al repo.
-# Para este ejercicio, es posible que sí necesites subirlo.
-# Descomenta la línea de abajo para ignorarlo.
-# *.pkl
+*.pkl
 ```
 
-## Instrucciones de Uso
-Sigue estos pasos para construir y ejecutar el proyecto en tu máquina local.
+## Prerrequisitos
 
-### Prerrequisitos
-- Tener Docker instalado y en ejecución.
-- (Opcional, para desarrollo local) Tener Python 3.11 instalado.
+- Git instalado para clonar el repositorio
+- Python 3.11.13 instalado para la configuración del entorno local
+- Docker instalado y el servicio en ejecución en tu máquina
 
-### Paso 0: Preparar el Entorno Local (Recomendado)
-Antes de nada, sigue las indicaciones de la sección "Flujo de Trabajo Profesional" para configurar tu entorno virtual e instalar las dependencias localmente. Esto es útil para ejecutar `train_model.py` y generar el archivo `modelo.pkl`.
+## Guía de Implementación
 
 ### Paso 1: Clonar el Repositorio
-Si estuvieras usando git, clonarías el repositorio. En este caso, solo asegúrate de tener todos los archivos en la misma carpeta, incluyendo el `modelo.pkl` recién generado con el siguiente comando.
 
 ```bash
-# (Una vez activado el entorno virtual)
+git clone https://github.com/DevandMlOps/Actividad_MLOps.git
+cd Actividad_MLOps
+```
+
+### Paso 2: Configuración del Entorno Virtual
+
+#### Crear y activar el entorno virtual:
+
+```bash
+# Crear el entorno (se creará una carpeta .venv). Asegúrate de usar la versión de Python 3.11.13
+# Comando para un entorno Linux
+python3.11 -m venv .venv
+# Comando para un entorno Windows
+python -m venv .venv
+
+# Activar el entorno en Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+
+# En el símbolo del sistema (CMD)
+.venv\Scripts\activate
+
+# Activar el entorno en macOS/Linux
+source .venv/bin/activate
+```
+
+#### Instalar dependencias:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Paso 3: Entrenar el Modelo de Machine Learning
+
+**Importante**: El contenedor de Docker necesita el archivo `modelo.pkl` para funcionar. Ejecuta el siguiente script para generar este archivo:
+
+```bash
+# Asegúrate de tener el entorno virtual activado
 python train_model.py
 ```
 
-### Paso 2: Construir la Imagen de Docker
-Abre una terminal o línea de comandos en la carpeta raíz del proyecto (donde se encuentra el `Dockerfile`) y ejecuta el siguiente comando. Esto leerá el `Dockerfile` y creará una imagen llamada `ml-wine-api`.
+Al finalizar, aparecerá un nuevo archivo `modelo.pkl` en la raíz del proyecto.
+
+### Paso 4: Construir la Imagen de Docker
+
 ```bash
 docker build -t ml-wine-api .
 ```
 
-### Paso 3: Ejecutar el Contenedor
-Una vez que la imagen se haya construido exitosamente, ejecuta el siguiente comando para iniciar un contenedor a partir de la imagen.
+**Explicación del comando:**
+- `docker build`: Comando para construir una imagen de Docker
+- `-t ml-wine-api`: Asigna el nombre (tag) "ml-wine-api" a la imagen para identificarla fácilmente
+- `.`: Especifica que el contexto de construcción es el directorio actual (donde se encuentra el Dockerfile)
+
+Este proceso descargará la imagen base de Python e instalará las dependencias, lo cual puede tardar unos minutos la primera vez.
+
+### Paso 5: Ejecutar el Contenedor
+
 ```bash
 docker run -p 5000:5000 ml-wine-api
 ```
 
-- `run`: Es el comando para crear e iniciar un nuevo contenedor.
-- `-p 5000:5000`: Mapea el puerto 5000 de tu máquina local al puerto 5000 del contenedor, donde la aplicación Flask está escuchando.
-- `ml-wine-api`: Es el nombre de la imagen que quieres usar.
+**Explicación del comando:**
+- `docker run`: Comando para crear e iniciar un nuevo contenedor
+- `-p 5000:5000`: Mapea el puerto 5000 de tu máquina local al puerto 5000 del contenedor
+- `ml-wine-api`: Nombre de la imagen que se usará para crear el contenedor
 
-Si todo va bien, verás la salida de Gunicorn en tu terminal, indicando que el servidor está en marcha.
+Si todo funciona correctamente, verás los logs del servidor Gunicorn indicando que la API está en línea.
 
-### Validación y Pruebas
-Con el contenedor en ejecución, puedes probar la API utilizando `curl` o una herramienta como Postman.
+## Validación y Pruebas
 
-#### Prueba del Endpoint Raíz (/)
-Abre otra terminal y ejecuta:
+### Endpoint de Bienvenida (/)
+
 ```bash
 curl http://localhost:5000/
 ```
 
-Deberías recibir la siguiente respuesta:
+**Respuesta esperada:**
 ```json
 {
   "message": "Bienvenido a la API de Clasificación de Vinos. Usa el endpoint /predict para obtener una predicción."
 }
 ```
 
-#### Prueba del Endpoint de Predicción (/predict)
-Para este endpoint, necesitas enviar una petición POST con los datos de un vino en formato JSON. El modelo espera 13 características. Ejecuta el siguiente comando `curl`:
+### Endpoint de Predicción (/predict)
+
 ```bash
 curl -X POST \
 -H "Content-Type: application/json" \
@@ -134,11 +143,52 @@ curl -X POST \
 http://localhost:5000/predict
 ```
 
-La respuesta esperada para estos datos de entrada es:
+**Respuesta esperada:**
 ```json
 {
   "prediction": "class_0"
 }
 ```
 
-¡Y listo! Con esto hemos contenerizado y desplegado nuestra API de Machine Learning exitosamente.
+## Solución de Problemas Comunes
+
+### Error: "No such file or directory: modelo.pkl"
+**Causa**: El archivo del modelo no existe.  
+**Solución**: Ejecuta `python train_model.py` antes de construir la imagen de Docker.
+
+### Error: "Port 5000 is already in use"
+**Causa**: El puerto 5000 está siendo utilizado por otra aplicación.  
+**Solución**: Usa un puerto diferente: `docker run -p 8080:5000 ml-wine-api` y accede vía `http://localhost:8080/`
+
+### Error al activar el entorno virtual en Windows
+**Causa**: Política de ejecución de PowerShell.  
+**Solución**: Ejecuta `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` antes de activar el entorno.
+
+### Error: "Docker daemon is not running"
+**Causa**: El servicio de Docker no está iniciado.  
+**Solución**: Inicia Docker Desktop o el servicio de Docker en tu sistema.
+
+### Problemas con versiones de Python
+**Causa**: Incompatibilidad de versiones.  
+**Solución**: Verifica que tienes Python 3.11.13 instalado con `python --version`.
+
+## Comandos Docker Útiles
+
+```bash
+# Ver imágenes construidas
+docker images
+
+# Ver contenedores en ejecución
+docker ps
+
+# Detener un contenedor
+docker stop <container_id>
+
+# Eliminar un contenedor
+docker rm <container_id>
+
+# Eliminar una imagen
+docker rmi ml-wine-api
+```
+
+¡Felicidades! Has desplegado exitosamente una API de Machine Learning usando Docker siguiendo las mejores prácticas de MLOps.
