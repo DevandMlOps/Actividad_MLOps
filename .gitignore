@@ -15,5 +15,4 @@ __pycache__/
 
 # Modelo de Machine Learning (Opcional)
 # En proyectos grandes, los modelos no se suben al repo.
-# Para este ejercicio, sí lo subiremos.
-# *.pkl
+*.pkl
